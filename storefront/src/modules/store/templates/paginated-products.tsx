@@ -1,6 +1,8 @@
-import { getProductsListWithSort } from "@lib/data/products"
+import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
-import ProductPreview from "@modules/products/components/product-preview"
+import { getProductPrice } from "@lib/util/get-product-price"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import StoreProductCard from "@modules/store/components/store-product-card"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
@@ -57,7 +59,7 @@ export default async function PaginatedProducts({
 
   let {
     response: { products, count },
-  } = await getProductsListWithSort({
+  } = await listProductsWithSort({
     page,
     queryParams,
     sortBy,
@@ -65,27 +67,50 @@ export default async function PaginatedProducts({
   })
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
+  const hasProducts = products.length > 0
 
   return (
     <>
-      <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
-        data-testid="products-list"
-      >
-        {products.map((p) => {
-          return (
-            <li key={p.id}>
-              <ProductPreview product={p} region={region} />
-            </li>
-          )
-        })}
-      </ul>
-      {totalPages > 1 && (
-        <Pagination
-          data-testid="product-pagination"
-          page={page}
-          totalPages={totalPages}
-        />
+      {hasProducts ? (
+        <>
+          <ul
+            className="grid grid-cols-2 lg:grid-cols-4 gap-x-2.5 gap-y-[25px] w-full"
+            data-testid="products-list"
+          >
+            {products.map((p, index) => {
+              const { cheapestPrice } = getProductPrice({ product: p })
+              const formattedPrice = cheapestPrice?.calculated_price ?? null
+              return (
+                <li key={p.id}>
+                  <StoreProductCard
+                    product={p}
+                    formattedPrice={formattedPrice}
+                    index={index}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+          {totalPages > 1 && (
+            <Pagination
+              data-testid="product-pagination"
+              page={page}
+              totalPages={totalPages}
+            />
+          )}
+        </>
+      ) : (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <p className="text-ui-fg-muted mb-4">
+            No products yet. Add products in your Bijoux Lune Admin and attach them to a sales channel linked to your publishable key.
+          </p>
+          <LocalizedClientLink
+            href="/"
+            className="text-ui-fg-interactive hover:underline"
+          >
+            Back to home
+          </LocalizedClientLink>
+        </div>
       )}
     </>
   )

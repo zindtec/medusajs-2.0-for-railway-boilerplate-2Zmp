@@ -1,48 +1,39 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
-
+import { listProducts } from "@lib/data/products"
+import { getRegion } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
-import { getRegion, listRegions } from "@lib/data/regions"
-import { getProductByHandle, getProductsList } from "@lib/data/products"
+import { HttpTypes } from "@medusajs/types"
 
 type Props = {
-  params: { countryCode: string; handle: string }
+  params: Promise<{ countryCode: string; handle: string }>
+  searchParams: Promise<{ v_id?: string }>
 }
 
+// Skip static generation at build (no backend in Docker build). Pages are rendered on demand.
 export async function generateStaticParams() {
-  const countryCodes = await listRegions().then(
-    (regions) =>
-      regions
-        ?.map((r) => r.countries?.map((c) => c.iso_2))
-        .flat()
-        .filter(Boolean) as string[]
-  )
+  return []
+}
 
-  if (!countryCodes) {
-    return null
+function getImagesForVariant(
+  product: HttpTypes.StoreProduct,
+  selectedVariantId?: string
+) {
+  if (!selectedVariantId || !product.variants) {
+    return product.images
   }
 
-  const products = await Promise.all(
-    countryCodes.map((countryCode) => {
-      return getProductsList({ countryCode })
-    })
-  ).then((responses) =>
-    responses.map(({ response }) => response.products).flat()
-  )
+  const variant = product.variants!.find((v) => v.id === selectedVariantId)
+  if (!variant || !variant.images.length) {
+    return product.images
+  }
 
-  const staticParams = countryCodes
-    ?.map((countryCode) =>
-      products.map((product) => ({
-        countryCode,
-        handle: product.handle,
-      }))
-    )
-    .flat()
-
-  return staticParams
+  const imageIdsMap = new Map(variant.images.map((i) => [i.id, true]))
+  return product.images!.filter((i) => imageIdsMap.has(i.id))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const { handle } = params
   const region = await getRegion(params.countryCode)
 
@@ -50,31 +41,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     notFound()
   }
 
-  const product = await getProductByHandle(handle, region.id)
+  const product = await listProducts({
+    countryCode: params.countryCode,
+    queryParams: { handle },
+  }).then(({ response }) => response.products[0])
 
   if (!product) {
     notFound()
   }
 
   return {
-    title: `${product.title} | Medusa Store`,
+    title: `${product.title} | Bijoux Lune`,
     description: `${product.title}`,
     openGraph: {
-      title: `${product.title} | Medusa Store`,
+      title: `${product.title} | Bijoux Lune`,
       description: `${product.title}`,
       images: product.thumbnail ? [product.thumbnail] : [],
     },
   }
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage(props: Props) {
+  const params = await props.params
   const region = await getRegion(params.countryCode)
+  const searchParams = await props.searchParams
+
+  const selectedVariantId = searchParams.v_id
 
   if (!region) {
     notFound()
   }
 
-  const pricedProduct = await getProductByHandle(params.handle, region.id)
+  const pricedProduct = await listProducts({
+    countryCode: params.countryCode,
+    queryParams: { handle: params.handle },
+  }).then(({ response }) => response.products[0])
+
+  const images = getImagesForVariant(pricedProduct, selectedVariantId)
+
   if (!pricedProduct) {
     notFound()
   }
@@ -84,6 +88,7 @@ export default async function ProductPage({ params }: Props) {
       product={pricedProduct}
       region={region}
       countryCode={params.countryCode}
+      images={images}
     />
   )
 }

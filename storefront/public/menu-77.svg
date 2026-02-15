@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 497.94">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <rect class="cls-1" x="0" y="0" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="139.26" y="0" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="280.58" y="0" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="419.84" y="0" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="0" y="139.26" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="139.26" y="139.26" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="280.58" y="139.26" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="419.84" y="139.26" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="0" y="278.52" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="139.26" y="278.52" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="280.58" y="278.52" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="419.84" y="278.52" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="0" y="417.78" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="139.26" y="417.78" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="280.58" y="417.78" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+    <rect class="cls-1" x="419.84" y="417.78" width="80.16" height="80.16" rx="40.08" ry="40.08"/>
+  </g>
+</svg>

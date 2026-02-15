@@ -7,6 +7,7 @@ export type SortOptions = "price_asc" | "price_desc" | "created_at"
 type SortProductsProps = {
   sortBy: SortOptions
   setQueryParams: (name: string, value: SortOptions) => void
+  layout?: "sidebar" | "inline"
   "data-testid"?: string
 }
 
@@ -29,6 +30,7 @@ const SortProducts = ({
   "data-testid": dataTestId,
   sortBy,
   setQueryParams,
+  layout = "sidebar",
 }: SortProductsProps) => {
   const handleChange = (value: SortOptions) => {
     setQueryParams("sortBy", value)
@@ -40,6 +42,7 @@ const SortProducts = ({
       items={sortOptions}
       value={sortBy}
       handleChange={handleChange}
+      layout={layout}
       data-testid={dataTestId}
     />
   )

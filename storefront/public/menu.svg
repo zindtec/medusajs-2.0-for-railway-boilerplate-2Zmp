@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495.21 495.21">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <rect class="cls-1" x="18.2" y="18.2" width="99.47" height="99.47" transform="translate(43.07 -24.87) rotate(30)"/>
+    <rect class="cls-1" x="197.87" y="18.2" width="99.47" height="99.47" transform="translate(67.14 -114.7) rotate(30)"/>
+    <rect class="cls-1" x="377.53" y="18.2" width="99.47" height="99.47" transform="translate(91.21 -204.53) rotate(30)"/>
+    <rect class="cls-1" x="18.2" y="197.87" width="99.47" height="99.47" transform="translate(132.9 -.8) rotate(30)"/>
+    <rect class="cls-1" x="197.87" y="197.87" width="99.47" height="99.47" transform="translate(156.97 -90.63) rotate(30)"/>
+    <rect class="cls-1" x="377.53" y="197.87" width="99.47" height="99.47" transform="translate(181.04 -180.46) rotate(30)"/>
+    <rect class="cls-1" x="18.2" y="377.53" width="99.47" height="99.47" transform="translate(222.74 23.27) rotate(30)"/>
+    <rect class="cls-1" x="197.87" y="377.53" width="99.47" height="99.47" transform="translate(246.81 -66.56) rotate(30)"/>
+    <rect class="cls-1" x="377.53" y="377.53" width="99.47" height="99.47" transform="translate(270.88 -156.39) rotate(30)"/>
+  </g>
+</svg>

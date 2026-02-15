@@ -1,36 +1,34 @@
 "use client"
 
-import { Table, Text, clx } from "@medusajs/ui"
-
+import { useState } from "react"
+import { XMark } from "@medusajs/icons"
+import { clx } from "@medusajs/ui"
 import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import CartItemSelect from "@modules/cart/components/cart-item-select"
-import ErrorMessage from "@modules/checkout/components/error-message"
-import DeleteButton from "@modules/common/components/delete-button"
+import { deleteLineItem } from "@lib/data/cart"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
-import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Spinner from "@modules/common/icons/spinner"
 import Thumbnail from "@modules/products/components/thumbnail"
-import { useState } from "react"
+import ErrorMessage from "@modules/checkout/components/error-message"
+import NativeSelect from "@modules/common/components/native-select"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
   type?: "full" | "preview"
+  currencyCode: string
 }
 
-const Item = ({ item, type = "full" }: ItemProps) => {
+const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  const { handle } = item.variant?.product ?? {}
+  const [removing, setRemoving] = useState(false)
 
   const changeQuantity = async (quantity: number) => {
     setError(null)
     setUpdating(true)
-
-    const message = await updateLineItem({
+    await updateLineItem({
       lineId: item.id,
       quantity,
     })
@@ -42,92 +40,95 @@ const Item = ({ item, type = "full" }: ItemProps) => {
       })
   }
 
-  // TODO: Update this to grab the actual max inventory
   const maxQtyFromInventory = 10
   const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
 
   return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
-        <LocalizedClientLink
-          href={`/products/${handle}`}
-          className={clx("flex", {
-            "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
-          })}
-        >
-          <Thumbnail
-            thumbnail={item.variant?.product?.thumbnail}
-            images={item.variant?.product?.images}
-            size="square"
-          />
-        </LocalizedClientLink>
-      </Table.Cell>
+    <div className="flex gap-5 pt-2.5" data-testid="product-row">
+      <LocalizedClientLink
+        href={`/products/${item.product_handle}`}
+        className={clx(
+          "shrink-0 overflow-hidden bg-secondary",
+          type === "preview" ? "w-16 h-20" : "w-28 h-36 lg:w-32 lg:h-40"
+        )}
+      >
+        <Thumbnail
+          thumbnail={item.thumbnail}
+          images={item.variant?.product?.images}
+          size="square"
+          className="!p-0 !shadow-none w-full h-full rounded-none"
+        />
+      </LocalizedClientLink>
 
-      <Table.Cell className="text-left">
-        <Text
-          className="txt-medium-plus text-ui-fg-base"
-          data-testid="product-title"
-        >
-          {item.product_title}
-        </Text>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
-      </Table.Cell>
-
-      {type === "full" && (
-        <Table.Cell>
-          <div className="flex gap-2 items-center w-28">
-            <DeleteButton id={item.id} data-testid="product-delete-button" />
-            <CartItemSelect
-              value={item.quantity}
-              onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-14 h-10 p-4"
-              data-testid="product-select-button"
+      <div className="flex-1 flex flex-col justify-between min-w-0">
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <LocalizedClientLink href={`/products/${item.product_handle}`}>
+                <h3
+                  className="text-sm font-semibold tracking-[0.1em] uppercase text-foreground"
+                  data-testid="product-title"
+                >
+                  {item.product_title}
+                </h3>
+              </LocalizedClientLink>
+              <LineItemOptions
+                variant={item.variant}
+                data-testid="product-variant"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setRemoving(true)
+                deleteLineItem(item.id).finally(() => setRemoving(false))
+              }}
+              disabled={removing}
+              className="p-1.5 hover:bg-secondary transition-colors shrink-0 disabled:opacity-50"
+              aria-label="Remove item"
+              data-testid="product-delete-button"
             >
-              {/* TODO: Update this with the v2 way of managing inventory */}
-              {Array.from(
-                {
-                  length: Math.min(maxQuantity, 10),
-                },
-                (_, i) => (
-                  <option value={i + 1} key={i}>
-                    {i + 1}
-                  </option>
-                )
+              {removing ? (
+                <Spinner className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <XMark className="h-4 w-4 text-muted-foreground" />
               )}
-
-              <option value={1} key={1}>
-                1
-              </option>
-            </CartItemSelect>
-            {updating && <Spinner />}
+            </button>
           </div>
-          <ErrorMessage error={error} data-testid="product-error-message" />
-        </Table.Cell>
-      )}
+        </div>
 
-      {type === "full" && (
-        <Table.Cell className="hidden small:table-cell">
-          <LineItemUnitPrice item={item} style="tight" />
-        </Table.Cell>
-      )}
-
-      <Table.Cell className="!pr-0">
-        <span
-          className={clx("!pr-0", {
-            "flex flex-col items-end h-full justify-center": type === "preview",
-          })}
-        >
-          {type === "preview" && (
-            <span className="flex gap-x-1 ">
-              <Text className="text-ui-fg-muted">{item.quantity}x </Text>
-              <LineItemUnitPrice item={item} style="tight" />
-            </span>
-          )}
-          <LineItemPrice item={item} style="tight" />
-        </span>
-      </Table.Cell>
-    </Table.Row>
+        {type === "full" && (
+          <div className="flex items-end justify-between mt-4">
+            <div className="flex gap-2 items-center w-20">
+              <NativeSelect
+                value={item.quantity}
+                onChange={(e) => changeQuantity(parseInt(e.target.value))}
+                className="h-9 text-xs tracking-wider border-border bg-background min-w-0 w-full"
+                data-testid="product-select-button"
+              >
+                {Array.from(
+                  { length: Math.min(maxQuantity, 10) },
+                  (_, i) => (
+                    <option value={i + 1} key={i + 1}>
+                      {i + 1}
+                    </option>
+                  )
+                )}
+              </NativeSelect>
+              {updating && <Spinner />}
+            </div>
+            <div className="text-right">
+              <LineItemPrice
+                item={item}
+                style="tight"
+                currencyCode={currencyCode}
+              />
+              <ErrorMessage error={error} data-testid="product-error-message" />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
